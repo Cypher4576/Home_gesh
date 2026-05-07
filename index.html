@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhiteRabbit — Дом в Шерегеше с видом на гору</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS (local) -->
+    <link rel="stylesheet" href="/static/css/tailwind.css">
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <!-- Flatpickr CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css">
+    <!-- Flatpickr JS -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ru.js"></script>
+    <style>
+        /* ========== МОБИЛЬНАЯ ВЕРСИЯ (по умолчанию) ========== */
+        .flatpickr-calendar {
+            width: 300px !important;
+            font-family: 'Montserrat', sans-serif !important;
+        }
+        .flatpickr-days {
+            width: 300px !important;
+        }
+        .dayContainer {
+            width: 300px !important;
+            min-width: 300px !important;
+            max-width: 300px !important;
+        }
+        .flatpickr-day {
+            max-width: 40px !important;
+            height: 44px !important;
+            line-height: 1.2 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: center !important;
+            align-items: center !important;
+            font-size: 13px !important;
+            padding: 2px !important;
+        }
+        .day-price {
+            font-size: 8px !important;
+            color: #9ca3af !important;
+            margin-top: 1px;
+            font-weight: normal;
+        }
+
+        /* ========== ДЕСКТОПНАЯ ВЕРСИЯ (≥768px) ========== */
+        @media (min-width: 768px) {
+            .flatpickr-calendar {
+                width: 420px !important;
+            }
+            .flatpickr-days {
+                width: 420px !important;
+            }
+            .dayContainer {
+                width: 420px !important;
+                min-width: 420px !important;
+                max-width: 420px !important;
+            }
+            .flatpickr-day {
+                max-width: 58px !important;
+                height: 54px !important;
+                font-size: 14px !important;
+            }
+            .day-price {
+                font-size: 9px !important;
+                margin-top: 2px;
+            }
+        }
+
+        /* ========== ОБЩИЕ СТИЛИ ========== */
+        .flatpickr-day.selected .day-price,
+        .flatpickr-day.startRange .day-price,
+        .flatpickr-day.endRange .day-price,
+        .flatpickr-day.inRange .day-price {
+            color: rgba(255,255,255,0.9) !important;
+        }
+        
+        /* Подсветка выбранного диапазона */
+        .flatpickr-day.selected,
+        .flatpickr-day.startRange,
+        .flatpickr-day.endRange {
+            background: #166534 !important;
+            border-color: #166534 !important;
+        }
+        .flatpickr-day.inRange {
+            background: #22c55e !important;
+            border-color: #22c55e !important;
+            box-shadow: -5px 0 0 #22c55e, 5px 0 0 #22c55e;
+        }
+        .flatpickr-day.today {
+            border-color: #c4a882 !important;
+        }
+        /* Занятые даты - красным */
+        .flatpickr-day.booked {
+            background: #dc2626 !important;
+            border-color: #dc2626 !important;
+            color: white !important;
+            cursor: not-allowed !important;
+        }
+        .flatpickr-day.booked:hover {
+            background: #b91c1c !important;
+        }
+        .flatpickr-day.booked .day-price {
+            color: rgba(255,255,255,0.7) !important;
+        }
+        
+        /* Показать выбранные даты под календарём */
+        .selected-dates {
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(20, 83, 45, 0.4);
+            border-radius: 8px;
+            text-align: center;
+            backdrop-filter: blur(4px);
+        }
+
+        /* Hero parallax effect */
+        .hero-bg {
+            background-image: 
+                linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(45, 38, 32, 0.7)),
+                url('/static/images/BRD_6147.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        @media (max-width: 768px) {
+            .hero-bg {
+                background-attachment: scroll;
+            }
+        }
+
+        /* Glass morphism effect */
+        .glass {
+            background: rgba(45, 38, 32, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(196, 168, 130, 0.2);
+        }
+
+        /* Smooth animations */
+        .fade-up {
+            animation: fadeUp 0.8s ease-out forwards;
+            opacity: 0;
+        }
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .delay-1 { animation-delay: 0.2s; }
+        .delay-2 { animation-delay: 0.4s; }
+        .delay-3 { animation-delay: 0.6s; }
+
+        /* Gallery hover effect */
+        .gallery-item {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .gallery-item:hover {
+            transform: scale(1.03);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        /* Hide scrollbar but keep functionality */
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #2d2620;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #8b7355;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a68a64;
+        }
+    </style>
+</head>
+<body class="font-body bg-wood-900 text-wood-100">
+    <!-- ========== HERO SECTION ========== -->
+    <section class="hero-bg min-h-screen flex flex-col justify-center items-center px-4 relative">
+        <!-- Decorative overlay -->
+        <div class="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-wood-900/80 pointer-events-none"></div>
+        
+        <div class="text-center z-10 fade-up">
+            <h1 class="font-display text-4xl md:text-6xl lg:text-7xl font-bold text-white mb-4 drop-shadow-2xl">
+                🐰 WhiteRabbit
+            </h1>
+            <p class="font-display text-xl md:text-2xl lg:text-3xl text-wood-200 mb-2 italic">
+                Современный дом в Шерегеше
+            </p>
+            <div class="flex items-center justify-center gap-2 text-wood-300 mt-4">
+                <span class="text-2xl">⛷️</span>
+                <span class="text-lg font-light tracking-wide">Панорамные окна • Вид на гору Зелёная</span>
+                <span class="text-2xl">🏂</span>
+            </div>
+            <div class="flex items-center justify-center gap-2 text-wood-400 mt-3">
+                <span>📍</span>
+                <span class="text-base font-light">пгт Шерегеш, 2-я Дачная, дом 499</span>
+            </div>
+        </div>
+
+        <!-- Scroll indicator -->
+        <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
+            <svg class="w-8 h-8 text-wood-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+            </svg>
+        </div>
+    </section>
+
+    <!-- ========== ABOUT SECTION ========== -->
+    <section class="py-16 md:py-24 px-4 bg-gradient-to-b from-wood-900 to-wood-800">
+        <div class="max-w-4xl mx-auto fade-up">
+            <!-- Main intro -->
+            <div class="text-center mb-12">
+                <h2 class="font-display text-3xl md:text-4xl font-semibold text-wood-100 mb-6">
+                    Добро пожаловать в WhiteRabbit 🐰
+                </h2>
+                <p class="text-wood-200 text-lg md:text-xl leading-relaxed">
+                    Новый современный и уютный дом в Шерегеше с панорамными окнами и видом на гору Зелёная — 
+                    придаст вашему отдыху особенную атмосферу!
+                </p>
+                <p class="text-wood-300 text-lg mt-4">
+                    Идеальное место для душевного отдыха с семьёй или друзьями.
+                </p>
+            </div>
+
+            <!-- Quick facts -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
+                <div class="bg-wood-800/50 rounded-xl p-4 text-center">
+                    <span class="text-3xl mb-2 block">🚗</span>
+                    <span class="text-wood-200 text-sm font-medium">5 минут до горы</span>
+                </div>
+                <div class="bg-wood-800/50 rounded-xl p-4 text-center">
+                    <span class="text-3xl mb-2 block">👥</span>
+                    <span class="text-wood-200 text-sm font-medium">4+2 гостей</span>
+                </div>
+                <div class="bg-wood-800/50 rounded-xl p-4 text-center">
+                    <span class="text-3xl mb-2 block">🛏️</span>
+                    <span class="text-wood-200 text-sm font-medium">2 спальни</span>
+                </div>
+                <div class="bg-wood-800/50 rounded-xl p-4 text-center">
+                    <span class="text-3xl mb-2 block">📶</span>
+                    <span class="text-wood-200 text-sm font-medium">Wi-Fi + Алиса</span>
+                </div>
+            </div>
+
+            <!-- Detailed description -->
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Bedrooms & Living -->
+                <div class="bg-wood-800/30 rounded-2xl p-6 border border-wood-700/30">
+                    <h3 class="font-display text-xl text-wood-100 mb-4 flex items-center gap-2">
+                        <span>🏠</span> Размещение
+                    </h3>
+                    <ul class="text-wood-300 space-y-2 text-sm">
+                        <li>• 2 комнаты с двуспальными кроватями</li>
+                        <li>• Гостиная с раскладным диваном и Smart-TV</li>
+                        <li>• Комфортное размещение для 4 человек + 2 дополнительных места</li>
+                        <li>• Тёплый пол по всему дому — можно сушить вещи и обувь</li>
+                    </ul>
+                </div>
+
+                <!-- Kitchen -->
+                <div class="bg-wood-800/30 rounded-2xl p-6 border border-wood-700/30">
+                    <h3 class="font-display text-xl text-wood-100 mb-4 flex items-center gap-2">
+                        <span>🍳</span> Кухня
+                    </h3>
+                    <ul class="text-wood-300 space-y-2 text-sm">
+                        <li>• Обеденная зона на 6 персон</li>
+                        <li>• Холодильник, варочная панель, микроволновка</li>
+                        <li>• Посудомоечная машина, чайник</li>
+                        <li>• Полный набор посуды</li>
+                        <li>• Небольшой запас чая и кофе ☕</li>
+                    </ul>
+                </div>
+
+                <!-- Bathroom -->
+                <div class="bg-wood-800/30 rounded-2xl p-6 border border-wood-700/30">
+                    <h3 class="font-display text-xl text-wood-100 mb-4 flex items-center gap-2">
+                        <span>🚿</span> Санузел
+                    </h3>
+                    <ul class="text-wood-300 space-y-2 text-sm">
+                        <li>• Совмещённый санузел с душевой</li>
+                        <li>• Комплект полотенец для гостей</li>
+                        <li>• Стиральная машина, фен</li>
+                        <li>• Полотенцесушитель</li>
+                    </ul>
+                </div>
+
+                <!-- Extras -->
+                <div class="bg-wood-800/30 rounded-2xl p-6 border border-wood-700/30">
+                    <h3 class="font-display text-xl text-wood-100 mb-4 flex items-center gap-2">
+                        <span>✨</span> Удобства
+                    </h3>
+                    <ul class="text-wood-300 space-y-2 text-sm">
+                        <li>• Wi-Fi, колонка Алиса</li>
+                        <li>• Бытовые мелочи (полотенца, мусорные мешки, туалетная бумага и др.)</li>
+                        <li>• Парковка возле дома</li>
+                        <li>• 🐾 Можно с животными мелких пород (по согласованию)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Welcome message -->
+            <div class="text-center mt-12">
+                <p class="text-wood-200 text-xl font-display">
+                    Ждём Вас в гости! ⛷️🏂🤗
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== GALLERY SECTION ========== -->
+    <section class="py-16 md:py-24 bg-wood-800 relative">
+        <div class="max-w-6xl mx-auto px-4 mb-8">
+            <h2 class="font-display text-3xl md:text-4xl font-semibold text-wood-100 text-center fade-up">
+                📷 Фотогалерея
+            </h2>
+            <p class="text-wood-400 text-center mt-2 text-sm">Нажмите на фото для просмотра</p>
+        </div>
+        
+        <!-- Gallery container with navigation -->
+        <div class="relative group">
+            <!-- Left navigation button -->
+            <button onclick="scrollGallery(-1)" 
+                    class="absolute left-2 md:left-4 top-1/2 -translate-y-1/2 z-10 bg-wood-900/80 hover:bg-wood-700 text-white w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center transition-all opacity-70 hover:opacity-100 shadow-lg">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+            </button>
+            
+            <!-- Right navigation button -->
+            <button onclick="scrollGallery(1)" 
+                    class="absolute right-2 md:right-4 top-1/2 -translate-y-1/2 z-10 bg-wood-900/80 hover:bg-wood-700 text-white w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center transition-all opacity-70 hover:opacity-100 shadow-lg">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+            </button>
+            
+            <!-- Horizontal scrolling gallery -->
+            <div id="gallery-scroll" class="overflow-x-auto pb-4 scrollbar-hide scroll-smooth cursor-grab active:cursor-grabbing">
+                <div class="flex gap-4 px-12 md:px-16 w-max" id="gallery-track">
+                    <div onclick="openLightbox(0)" class="gallery-item rounded-xl overflow-hidden shadow-lg flex-shrink-0 cursor-pointer">
+                        <img src="/static/images/BRD_6076.jpg" alt="Домик" class="w-72 md:w-80 h-48 md:h-56 object-cover pointer-events-none">
+                    </div>
+                    <div onclick="openLightbox(1)" class="gallery-item rounded-xl overflow-hidden shadow-lg flex-shrink-0 cursor-pointer">
+                        <img src="/static/images/BRD_6087.jpg" alt="Домик" class="w-72 md:w-80 h-48 md:h-56 object-cover pointer-events-none">
+                    </div>
+                    <div onclick="openLightbox(2)" class="gallery-item rounded-xl overflow-hidden shadow-lg flex-shrink-0 cursor-pointer">
+                        <img src="/static/images/BRD_6095.jpg" alt="Домик" class="w-72 md:w-80 h-48 md:h-56 object-cover pointer-events-none">
+                    </div>
+                    <div onclick="openLightbox(3)" class="gallery-item rounded-xl overflow-hidden shadow-lg flex-shrink-0 cursor-pointer">
+                        <img src="/static/images/BRD_6097.jpg" alt="Домик" class="w-72 md:w-80 h-48 md:h-56 object-cover pointer-events-none">
+                    </div>
+                    <div onclick="openLightbox(4)" class="gallery-item rounded-xl overflow-hidden shadow-lg flex-shrink-0 cursor-pointer">
+                        <img src="/static/images/BRD_6104.jpg" alt="Домик" class="w-72 md:w-80 h-48 md:h-56 object-cover pointer-events-none">
+                    </div>
+                    <div onclick="openLightbox(5)" class="gallery-item rounded-xl overflow-hidden shadow-lg flex-shrink-0 cursor-pointer">
+                        <img src="/static/images/BRD_6105.jpg" alt="Домик" class="w-72 md:w-80 h-48 md:h-56 object-cover pointer-events-none">
+                    </div>
+                    <div onclick="openLightbox(6)" class="gallery-item rounded-xl overflow-hidden shadow-lg flex-shrink-0 cursor-pointer">
+                        <img src="/static/images/BRD_6110.jpg" alt="Домик" class="w-72 md:w-80 h-48 md:h-56 object-cover pointer-events-none">
+                    </div>
+                    <div onclick="openLightbox(7)" class="gallery-item rounded-xl overflow-hidden shadow-lg flex-shrink-0 cursor-pointer">
+                        <img src="/static/images/BRD_6126.jpg" alt="Домик" class="w-72 md:w-80 h-48 md:h-56 object-cover pointer-events-none">
+                    </div>
+                    <div onclick="openLightbox(8)" class="gallery-item rounded-xl overflow-hidden shadow-lg flex-shrink-0 cursor-pointer">
+                        <img src="/static/images/BRD_6128.jpg" alt="Домик" class="w-72 md:w-80 h-48 md:h-56 object-cover pointer-events-none">
+                    </div>
+                    <div onclick="openLightbox(9)" class="gallery-item rounded-xl overflow-hidden shadow-lg flex-shrink-0 cursor-pointer">
+                        <img src="/static/images/BRD_6130.jpg" alt="Домик" class="w-72 md:w-80 h-48 md:h-56 object-cover pointer-events-none">
+                    </div>
+                    <div onclick="openLightbox(10)" class="gallery-item rounded-xl overflow-hidden shadow-lg flex-shrink-0 cursor-pointer">
+                        <img src="/static/images/BRD_6133.jpg" alt="Домик" class="w-72 md:w-80 h-48 md:h-56 object-cover pointer-events-none">
+                    </div>
+                    <div onclick="openLightbox(11)" class="gallery-item rounded-xl overflow-hidden shadow-lg flex-shrink-0 cursor-pointer">
+                        <img src="/static/images/BRD_6146.jpg" alt="Домик" class="w-72 md:w-80 h-48 md:h-56 object-cover pointer-events-none">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== LIGHTBOX MODAL ========== -->
+    <div id="lightbox" class="fixed inset-0 bg-black/95 z-50 hidden items-center justify-center" onclick="closeLightbox(event)">
+        <!-- Close button -->
+        <button onclick="closeLightbox()" class="absolute top-4 right-4 text-white/70 hover:text-white text-4xl font-light z-10 transition-colors">
+            ×
+        </button>
+        
+        <!-- Image counter -->
+        <div class="absolute top-4 left-4 text-white/70 text-sm font-body">
+            <span id="lightbox-counter">1 / 12</span>
+        </div>
+        
+        <!-- Previous button -->
+        <button onclick="lightboxNav(-1); event.stopPropagation();" 
+                class="absolute left-2 md:left-8 top-1/2 -translate-y-1/2 bg-white/10 hover:bg-white/20 text-white w-12 h-12 md:w-14 md:h-14 rounded-full flex items-center justify-center transition-all">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+        </button>
+        
+        <!-- Next button -->
+        <button onclick="lightboxNav(1); event.stopPropagation();" 
+                class="absolute right-2 md:right-8 top-1/2 -translate-y-1/2 bg-white/10 hover:bg-white/20 text-white w-12 h-12 md:w-14 md:h-14 rounded-full flex items-center justify-center transition-all">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+            </svg>
+        </button>
+        
+        <!-- Main image -->
+        <img id="lightbox-img" src="" alt="Фото" class="max-h-[85vh] max-w-[90vw] object-contain rounded-lg shadow-2xl" onclick="event.stopPropagation()">
+    </div>
+
+    <!-- ========== BOOKING SECTION ========== -->
+    <section id="booking" class="py-16 md:py-24 px-4 bg-gradient-to-b from-wood-800 to-forest-900/50">
+        <div class="max-w-md mx-auto">
+            <h2 class="font-display text-3xl md:text-4xl font-semibold text-wood-100 text-center mb-8 fade-up">
+                📅 Забронировать
+            </h2>
+            
+            <div class="glass rounded-2xl p-6 md:p-8 shadow-2xl fade-up delay-1">
+                <form hx-post="/book" hx-target="#booking-result" hx-swap="innerHTML" class="space-y-5">
+                    <div>
+                        <label class="block text-wood-200 mb-2 font-medium">Ваше имя</label>
+                        <input type="text" name="guest_name" id="guest_name" placeholder="Введите имя" required minlength="2"
+                               class="text-wood-900 bg-wood-100 p-3 w-full rounded-lg focus:ring-2 focus:ring-forest-500 outline-none transition-all">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-wood-200 mb-2 font-medium">Телефон или Telegram</label>
+                        <input type="text" name="contact" id="contact" placeholder="+7 999 123-45-67 или @username" required
+                               class="text-wood-900 bg-wood-100 p-3 w-full rounded-lg focus:ring-2 focus:ring-forest-500 outline-none transition-all">
+                        <p class="text-wood-400 text-xs mt-1">Для связи с вами по бронированию</p>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-wood-200 mb-2 font-medium">Выберите даты</label>
+                        <input type="text" id="date-picker" placeholder="Нажмите для выбора дат" readonly
+                               class="text-wood-900 bg-wood-100 p-3 w-full rounded-lg cursor-pointer focus:ring-2 focus:ring-forest-500 outline-none transition-all">
+                        <!-- Hidden fields for server submission -->
+                        <input type="hidden" name="start_date" id="start_date">
+                        <input type="hidden" name="end_date" id="end_date">
+                        
+                        <!-- Legend -->
+                        <div class="flex gap-4 mt-3 text-sm">
+                            <div class="flex items-center gap-2">
+                                <span class="w-4 h-4 bg-red-600 rounded"></span>
+                                <span class="text-wood-300">Занято</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-4 h-4 bg-forest-600 rounded"></span>
+                                <span class="text-wood-300">Свободно</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Selected dates display -->
+                    <div id="selected-dates" class="selected-dates hidden">
+                        <div class="flex flex-wrap items-center justify-center gap-2">
+                            <span class="text-wood-300">Заезд:</span> 
+                            <span id="display-start" class="text-forest-400 font-bold"></span>
+                            <span class="text-wood-400">→</span>
+                            <span class="text-wood-300">Выезд:</span> 
+                            <span id="display-end" class="text-forest-400 font-bold"></span>
+                        </div>
+                        <div id="nights-count" class="text-wood-200 mt-2 font-semibold"></div>
+                    </div>
+                    
+                    <div id="booking-result">
+                        <!-- Booking result will appear here -->
+                    </div>
+
+                    <button type="submit" 
+                            class="w-full bg-gradient-to-r from-forest-600 to-forest-700 hover:from-forest-500 hover:to-forest-600 text-white font-bold py-4 px-6 rounded-xl transition-all transform hover:scale-[1.02] hover:shadow-xl flex items-center justify-center gap-2 border-2 border-white/50 hover:border-white shadow-lg">
+                        <span class="text-xl">✨</span>
+                        Забронировать домик
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== LOCATION SECTION ========== -->
+    <section class="py-16 md:py-24 px-4 bg-gradient-to-b from-forest-900/50 to-wood-900">
+        <div class="max-w-4xl mx-auto fade-up">
+            <h2 class="font-display text-3xl md:text-4xl font-semibold text-wood-100 text-center mb-8">
+                📍 Как добраться
+            </h2>
+            
+            <div class="grid md:grid-cols-2 gap-8 items-start">
+                <!-- Address info -->
+                <div class="bg-wood-800/30 rounded-2xl p-6 border border-wood-700/30">
+                    <h3 class="font-display text-xl text-wood-100 mb-4">Адрес</h3>
+                    <p class="text-wood-200 text-lg mb-4">
+                        пгт Шерегеш, 2-я Дачная, дом 499
+                    </p>
+                    <div class="space-y-3 text-wood-300 text-sm">
+                        <div class="flex items-start gap-2">
+                            <span class="text-xl">🚗</span>
+                            <span>5 минут на машине до горы Зелёная и подъёмников</span>
+                        </div>
+                        <div class="flex items-start gap-2">
+                            <span class="text-xl">🅿️</span>
+                            <span>Бесплатная парковка возле дома</span>
+                        </div>
+                        <div class="flex items-start gap-2">
+                            <span class="text-xl">🏔️</span>
+                            <span>Кемеровская область, Таштагольский район</span>
+                        </div>
+                    </div>
+                    <a href="https://yandex.ru/maps/?ll=87.975213,52.935157&z=16&pt=87.975213,52.935157,pm2rdm" 
+                       target="_blank" 
+                       class="inline-flex items-center gap-2 mt-6 px-4 py-2 bg-forest-600 hover:bg-forest-500 text-white rounded-lg transition-colors">
+                        <span>🗺️</span> Открыть в Яндекс.Картах
+                    </a>
+                </div>
+                
+                <!-- Map -->
+                <div class="rounded-2xl overflow-hidden shadow-xl border border-wood-700/30 h-[300px] md:h-[350px]">
+                    <iframe 
+                        src="https://yandex.ru/map-widget/v1/?ll=87.975213,52.935157&z=16&l=map&pt=87.975213,52.935157,pm2rdm" 
+                        width="100%" 
+                        height="100%" 
+                        frameborder="0" 
+                        allowfullscreen="true"
+                        style="display:block;">
+                    </iframe>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== FOOTER ========== -->
+    <footer class="py-8 px-4 bg-wood-900 border-t border-wood-700/50">
+        <div class="max-w-4xl mx-auto text-center">
+            <p class="text-wood-300 text-lg mb-2">🐰 WhiteRabbit • Шерегеш</p>
+            <p class="text-wood-400 text-sm mb-1">
+                📍 пгт Шерегеш, 2-я Дачная, дом 499
+            </p>
+            <p class="text-wood-500 text-sm">
+                © 2026 • Ждём вас в гости! ⛷️🏂
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // ========== GALLERY VARIABLES ==========
+        const galleryImages = [
+            '/static/images/BRD_6076.jpg',
+            '/static/images/BRD_6087.jpg',
+            '/static/images/BRD_6095.jpg',
+            '/static/images/BRD_6097.jpg',
+            '/static/images/BRD_6104.jpg',
+            '/static/images/BRD_6105.jpg',
+            '/static/images/BRD_6110.jpg',
+            '/static/images/BRD_6126.jpg',
+            '/static/images/BRD_6128.jpg',
+            '/static/images/BRD_6130.jpg',
+            '/static/images/BRD_6133.jpg',
+            '/static/images/BRD_6146.jpg'
+        ];
+        let currentImageIndex = 0;
+
+        /**
+         * @brief Scroll gallery horizontally
+         * @param direction -1 for left, 1 for right
+         */
+        function scrollGallery(direction) {
+            const gallery = document.getElementById('gallery-scroll');
+            const scrollAmount = 320; // Approximate width of one image + gap
+            gallery.scrollBy({ left: direction * scrollAmount, behavior: 'smooth' });
+        }
+
+        /**
+         * @brief Initialize drag-to-scroll for gallery
+         */
+        function initGalleryDrag() {
+            const gallery = document.getElementById('gallery-scroll');
+            let isDown = false;
+            let startX;
+            let scrollLeft;
+
+            gallery.addEventListener('mousedown', (e) => {
+                isDown = true;
+                gallery.classList.add('active:cursor-grabbing');
+                startX = e.pageX - gallery.offsetLeft;
+                scrollLeft = gallery.scrollLeft;
+            });
+
+            gallery.addEventListener('mouseleave', () => { isDown = false; });
+            gallery.addEventListener('mouseup', () => { isDown = false; });
+            gallery.addEventListener('mousemove', (e) => {
+                if (!isDown) return;
+                e.preventDefault();
+                const x = e.pageX - gallery.offsetLeft;
+                const walk = (x - startX) * 2;
+                gallery.scrollLeft = scrollLeft - walk;
+            });
+        }
+
+        /**
+         * @brief Open lightbox with specific image
+         * @param index Image index in gallery
+         */
+        function openLightbox(index) {
+            currentImageIndex = index;
+            const lightbox = document.getElementById('lightbox');
+            const img = document.getElementById('lightbox-img');
+            const counter = document.getElementById('lightbox-counter');
+            
+            img.src = galleryImages[index];
+            counter.textContent = `${index + 1} / ${galleryImages.length}`;
+            lightbox.classList.remove('hidden');
+            lightbox.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        /**
+         * @brief Close lightbox
+         * @param event Optional click event
+         */
+        function closeLightbox(event) {
+            if (event && event.target !== document.getElementById('lightbox')) return;
+            const lightbox = document.getElementById('lightbox');
+            lightbox.classList.add('hidden');
+            lightbox.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        /**
+         * @brief Navigate within lightbox (circular)
+         * @param direction -1 for previous, 1 for next
+         */
+        function lightboxNav(direction) {
+            currentImageIndex = (currentImageIndex + direction + galleryImages.length) % galleryImages.length;
+            const img = document.getElementById('lightbox-img');
+            const counter = document.getElementById('lightbox-counter');
+            img.src = galleryImages[currentImageIndex];
+            counter.textContent = `${currentImageIndex + 1} / ${galleryImages.length}`;
+        }
+
+        // Keyboard navigation for lightbox
+        document.addEventListener('keydown', (e) => {
+            const lightbox = document.getElementById('lightbox');
+            if (lightbox.classList.contains('hidden')) return;
+            
+            if (e.key === 'ArrowLeft') lightboxNav(-1);
+            else if (e.key === 'ArrowRight') lightboxNav(1);
+            else if (e.key === 'Escape') closeLightbox();
+        });
+
+        // ========== BOOKING VARIABLES ==========
+        let bookedRanges = [];
+        let pricesData = { default_price: 3000, prices: {} };
+        let calendarInstance = null;
+
+        /**
+         * @brief Load booked dates from the server
+         */
+        async function loadBookedDates() {
+            try {
+                const response = await fetch('/api/booked-dates');
+                bookedRanges = await response.json() || [];
+            } catch (error) {
+                console.error('Ошибка загрузки занятых дат:', error);
+                bookedRanges = [];
+            }
+        }
+
+        /**
+         * @brief Load prices from the server
+         */
+        async function loadPrices() {
+            try {
+                const response = await fetch('/api/prices');
+                pricesData = await response.json() || { default_price: 3000, default_price_weekend: 4000, prices: {} };
+            } catch (error) {
+                console.error('Ошибка загрузки цен:', error);
+                pricesData = { default_price: 3000, default_price_weekend: 4000, prices: {} };
+            }
+        }
+
+        /**
+         * @brief Check if date is weekend (Saturday or Sunday)
+         * @param date Date object
+         * @return boolean
+         */
+        function isWeekend(date) {
+            const day = date.getDay();
+            return day === 0 || day === 6;
+        }
+
+        /**
+         * @brief Format date as YYYY-MM-DD using local time
+         * @param date Date object
+         * @return string
+         */
+        function formatDateLocal(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        /**
+         * @brief Get price for specific date (with weekday/weekend logic)
+         * @param date Date object
+         * @return number
+         */
+        function getPriceForDate(date) {
+            const dateStr = formatDateLocal(date);
+            
+            // Check custom price first
+            if (pricesData.prices[dateStr]) {
+                return pricesData.prices[dateStr];
+            }
+            // Fallback to default (weekday/weekend)
+            if (isWeekend(date)) {
+                return pricesData.default_price_weekend || pricesData.default_price;
+            }
+            return pricesData.default_price;
+        }
+
+        /**
+         * @brief Format price for display
+         * @param price number
+         * @return string
+         */
+        function formatPrice(price) {
+            return price.toLocaleString('ru-RU') + '₽';
+        }
+
+        /**
+         * @brief Check if date is in booked range
+         * @param date Date object
+         * @return boolean
+         */
+        function isDateBooked(date) {
+            const dateStr = formatDateLocal(date);
+            for (const range of bookedRanges) {
+                if (dateStr >= range.from && dateStr < range.to) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /**
+         * @brief Calculate total price for date range
+         * @param startDate Date object
+         * @param endDate Date object
+         * @return number
+         */
+        function calculateTotalPrice(startDate, endDate) {
+            let total = 0;
+            let currentDate = new Date(startDate);
+            while (currentDate < endDate) {
+                total += getPriceForDate(currentDate);
+                currentDate.setDate(currentDate.getDate() + 1);
+            }
+            return total;
+        }
+
+        /**
+         * @brief Initialize the calendar widget
+         */
+        async function initCalendar() {
+            await Promise.all([loadBookedDates(), loadPrices()]);
+            
+            calendarInstance = flatpickr("#date-picker", {
+                mode: "range",
+                locale: "ru",
+                dateFormat: "Y-m-d",
+                altInput: true,
+                altFormat: "d M Y",
+                minDate: "today",
+                showMonths: 1,
+                animate: true,
+                
+                // Block booked dates
+                disable: bookedRanges.map(range => ({
+                    from: range.from,
+                    to: new Date(new Date(range.to).getTime() - 86400000)
+                })),
+                
+                // Highlight booked dates and add prices
+                onDayCreate: function(dObj, dStr, fp, dayElem) {
+                    const date = dayElem.dateObj;
+                    
+                    // Mark booked dates
+                    if (isDateBooked(date)) {
+                        dayElem.classList.add('booked');
+                        dayElem.title = 'Занято';
+                    }
+                    
+                    // Add price under date (only for future dates)
+                    if (date >= new Date().setHours(0,0,0,0)) {
+                        const price = getPriceForDate(date);
+                        const priceElem = document.createElement('span');
+                        priceElem.className = 'day-price';
+                        priceElem.textContent = formatPrice(price);
+                        dayElem.appendChild(priceElem);
+                    }
+                },
+                
+                onChange: function(selectedDates, dateStr, instance) {
+                    if (selectedDates.length === 2) {
+                        const startDate = formatDateLocal(selectedDates[0]);
+                        const endDate = formatDateLocal(selectedDates[1]);
+                        
+                        document.getElementById('start_date').value = startDate;
+                        document.getElementById('end_date').value = endDate;
+                        
+                        const options = { day: 'numeric', month: 'long', year: 'numeric' };
+                        document.getElementById('display-start').textContent = 
+                            selectedDates[0].toLocaleDateString('ru-RU', options);
+                        document.getElementById('display-end').textContent = 
+                            selectedDates[1].toLocaleDateString('ru-RU', options);
+                        
+                        const nights = Math.ceil((selectedDates[1] - selectedDates[0]) / (1000 * 60 * 60 * 24));
+                        const totalPrice = calculateTotalPrice(selectedDates[0], selectedDates[1]);
+                        
+                        document.getElementById('nights-count').textContent = 
+                            `🌙 ${nights} ${getNightsWord(nights)} • 💰 ${totalPrice.toLocaleString('ru-RU')}₽`;
+                        
+                        document.getElementById('selected-dates').classList.remove('hidden');
+                    } else {
+                        document.getElementById('selected-dates').classList.add('hidden');
+                        document.getElementById('start_date').value = '';
+                        document.getElementById('end_date').value = '';
+                    }
+                }
+            });
+        }
+        
+        /**
+         * @brief Get correct declension of "night" word
+         * @param n number
+         * @return string
+         */
+        function getNightsWord(n) {
+            if (n % 10 === 1 && n % 100 !== 11) return 'ночь';
+            if ([2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100)) return 'ночи';
+            return 'ночей';
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            initCalendar();
+            initGalleryDrag();
+        });
+
+        // Intersection Observer for fade-up animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.animationPlayState = 'running';
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.fade-up').forEach(el => {
+            el.style.animationPlayState = 'paused';
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>

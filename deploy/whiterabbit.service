@@ -1,0 +1,44 @@
+[Unit]
+Description=WhiteRabbit Booking Server
+Documentation=https://github.com/your-repo/whiterabbit
+After=network.target
+
+[Service]
+Type=simple
+User=whiterabbit
+Group=whiterabbit
+WorkingDirectory=/opt/whiterabbit
+
+# Main executable
+ExecStart=/opt/whiterabbit/whiterabbit
+
+# Restart policy
+Restart=always
+RestartSec=5
+StartLimitInterval=60
+StartLimitBurst=3
+
+# Security hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/whiterabbit
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=whiterabbit
+
+[Install]
+WantedBy=multi-user.target
+
+
+
+
+
+
+
+
+
+

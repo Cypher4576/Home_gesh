@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход в админ-панель</title>
+    <link rel="stylesheet" href="/static/css/tailwind.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-900 min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md">
+        <!-- Logo / Title -->
+        <div class="text-center mb-8">
+            <div class="text-6xl mb-4">🔐</div>
+            <h1 class="text-2xl font-bold text-white">Админ-панель</h1>
+            <p class="text-gray-400 mt-2">WhiteRabbit</p>
+        </div>
+
+        <!-- Login Form -->
+        <div class="bg-gray-800 p-8 rounded-2xl shadow-xl">
+            <form method="POST" action="/login" class="space-y-6">
+                <div>
+                    <label for="password" class="block text-gray-300 font-medium mb-2">
+                        Пароль
+                    </label>
+                    <input 
+                        type="password" 
+                        id="password" 
+                        name="password" 
+                        required
+                        autofocus
+                        class="w-full bg-gray-700 border border-gray-600 text-white px-4 py-3 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition"
+                        placeholder="Введите пароль"
+                    >
+                </div>
+
+                <!-- Error message -->
+                <div id="error-message" class="hidden bg-red-500/20 border border-red-500/50 text-red-400 px-4 py-3 rounded-lg text-sm">
+                    ❌ Неверный пароль
+                </div>
+
+                <button 
+                    type="submit" 
+                    class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition transform hover:scale-[1.02]"
+                >
+                    Войти
+                </button>
+            </form>
+        </div>
+
+        <!-- Back link -->
+        <div class="text-center mt-6">
+            <a href="/" class="text-gray-500 hover:text-gray-300 transition">
+                ← Вернуться на главную
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Show error if redirected with error param
+        if (window.location.search.includes('error=1')) {
+            document.getElementById('error-message').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
+
+
+
+
+

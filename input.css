@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+@theme {
+  /* Custom fonts */
+  --font-display: 'Playfair Display', serif;
+  --font-body: 'Montserrat', sans-serif;
+  
+  /* Forest colors */
+  --color-forest-50: #f0fdf4;
+  --color-forest-100: #dcfce7;
+  --color-forest-500: #22c55e;
+  --color-forest-600: #16a34a;
+  --color-forest-700: #15803d;
+  --color-forest-800: #166534;
+  --color-forest-900: #14532d;
+  
+  /* Wood colors */
+  --color-wood-50: #fdf8f3;
+  --color-wood-100: #f5e6d3;
+  --color-wood-200: #e8d5c4;
+  --color-wood-300: #d4b896;
+  --color-wood-400: #c4a882;
+  --color-wood-500: #a68a64;
+  --color-wood-600: #8b7355;
+  --color-wood-700: #6b5a45;
+  --color-wood-800: #4a3f31;
+  --color-wood-900: #2d2620;
+}

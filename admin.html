@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель - Управление ценами</title>
+    <link rel="stylesheet" href="/static/css/tailwind.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ru.js"></script>
+    <style>
+        .flatpickr-calendar {
+            width: 420px !important;
+        }
+        .flatpickr-days {
+            width: 420px !important;
+        }
+        .dayContainer {
+            width: 420px !important;
+            min-width: 420px !important;
+            max-width: 420px !important;
+        }
+        .flatpickr-day {
+            max-width: 58px !important;
+            height: 54px !important;
+            line-height: 1.2 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: center !important;
+            align-items: center !important;
+            font-size: 14px !important;
+            padding: 2px !important;
+        }
+        .day-price {
+            font-size: 9px !important;
+            color: #9ca3af !important;
+            margin-top: 2px;
+        }
+        .flatpickr-day.selected .day-price,
+        .flatpickr-day.startRange .day-price,
+        .flatpickr-day.endRange .day-price,
+        .flatpickr-day.inRange .day-price {
+            color: rgba(255,255,255,0.9) !important;
+        }
+        .flatpickr-day.selected,
+        .flatpickr-day.startRange,
+        .flatpickr-day.endRange {
+            background: #2563eb !important;
+            border-color: #2563eb !important;
+        }
+        .flatpickr-day.inRange {
+            background: #3b82f6 !important;
+            border-color: #3b82f6 !important;
+            box-shadow: -5px 0 0 #3b82f6, 5px 0 0 #3b82f6;
+        }
+        .has-custom-price {
+            background: #fef3c7 !important;
+            color: #92400e !important;
+        }
+        .has-custom-price .day-price {
+            color: #92400e !important;
+            font-weight: bold !important;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 min-h-screen p-8">
+    <div class="max-w-4xl mx-auto">
+        <div class="flex justify-between items-center mb-8">
+            <h1 class="text-3xl font-bold text-white">⚙️ Админ-панель</h1>
+            <div class="flex gap-3">
+                <a href="/" class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition">
+                    ← На главную
+                </a>
+                <a href="/logout" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition">
+                    🚪 Выход
+                </a>
+            </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-8">
+            <!-- Левая колонка: Установка цен -->
+            <div class="bg-gray-800 p-6 rounded-lg">
+                <h2 class="text-xl font-bold text-white mb-4">💰 Установить цены</h2>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-gray-300 mb-2">Выберите даты</label>
+                        <input type="text" id="date-picker" placeholder="Выберите период" readonly
+                               class="bg-gray-700 text-white p-3 w-full rounded-lg cursor-pointer">
+                        <input type="hidden" id="start_date">
+                        <input type="hidden" id="end_date">
+                    </div>
+
+                    <div>
+                        <label class="block text-gray-300 mb-2">Цена за сутки (₽)</label>
+                        <input type="number" id="price-input" placeholder="3000" min="0" step="100"
+                               class="bg-gray-700 text-white p-3 w-full rounded-lg">
+                    </div>
+
+                    <div class="flex gap-2">
+                        <button onclick="setPrice()" 
+                                class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition">
+                            💾 Сохранить цену
+                        </button>
+                    </div>
+
+                    <div id="result" class="hidden p-3 rounded-lg text-center"></div>
+                </div>
+
+                <!-- Быстрые кнопки цен -->
+                <div class="mt-6">
+                    <label class="block text-gray-300 mb-2">Быстрые цены:</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="document.getElementById('price-input').value=2000" 
+                                class="bg-gray-700 hover:bg-gray-600 text-white py-2 rounded transition">2000₽</button>
+                        <button onclick="document.getElementById('price-input').value=3000" 
+                                class="bg-gray-700 hover:bg-gray-600 text-white py-2 rounded transition">3000₽</button>
+                        <button onclick="document.getElementById('price-input').value=4000" 
+                                class="bg-gray-700 hover:bg-gray-600 text-white py-2 rounded transition">4000₽</button>
+                        <button onclick="document.getElementById('price-input').value=5000" 
+                                class="bg-gray-700 hover:bg-gray-600 text-white py-2 rounded transition">5000₽</button>
+                        <button onclick="document.getElementById('price-input').value=7000" 
+                                class="bg-gray-700 hover:bg-gray-600 text-white py-2 rounded transition">7000₽</button>
+                        <button onclick="document.getElementById('price-input').value=10000" 
+                                class="bg-gray-700 hover:bg-gray-600 text-white py-2 rounded transition">10000₽</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Правая колонка: Базовые цены -->
+            <div class="bg-gray-800 p-6 rounded-lg">
+                <h2 class="text-xl font-bold text-white mb-4">⚙️ Базовые цены</h2>
+                
+                <!-- Цены будни/выходные -->
+                <div class="mb-4 p-4 bg-gray-700 rounded-lg space-y-3">
+                    <div>
+                        <label class="block text-gray-300 mb-1 text-sm">📅 Будни (Пн-Пт):</label>
+                        <input type="number" id="weekday-price-input" min="100" step="100"
+                               class="w-full bg-gray-600 text-white p-2 rounded-lg text-center font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-gray-300 mb-1 text-sm">🎉 Выходные (Сб-Вс):</label>
+                        <input type="number" id="weekend-price-input" min="100" step="100"
+                               class="w-full bg-gray-600 text-white p-2 rounded-lg text-center font-bold">
+                    </div>
+                    <button onclick="saveDefaultPrices()" 
+                            class="w-full bg-green-600 hover:bg-green-700 text-white py-2 rounded-lg transition">
+                        💾 Сохранить базовые цены
+                    </button>
+                    <div id="default-price-result" class="text-sm text-center hidden"></div>
+                </div>
+
+                <!-- Применить к месяцу -->
+                <div class="mb-4 p-4 bg-gray-700 rounded-lg space-y-3">
+                    <label class="block text-white font-bold">📆 Применить цены к месяцу:</label>
+                    <select id="month-select" class="w-full bg-gray-600 text-white p-2 rounded-lg">
+                        <option value="1">Январь</option>
+                        <option value="2">Февраль</option>
+                        <option value="3">Март</option>
+                        <option value="4">Апрель</option>
+                        <option value="5">Май</option>
+                        <option value="6">Июнь</option>
+                        <option value="7">Июль</option>
+                        <option value="8">Август</option>
+                        <option value="9">Сентябрь</option>
+                        <option value="10">Октябрь</option>
+                        <option value="11">Ноябрь</option>
+                        <option value="12">Декабрь</option>
+                    </select>
+                    <select id="year-select" class="w-full bg-gray-600 text-white p-2 rounded-lg">
+                    </select>
+                    <button onclick="applyPricesToMonth()" 
+                            class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg transition">
+                        📝 Записать цены в месяц
+                    </button>
+                    <p class="text-gray-400 text-xs text-center">Запишет цены будней/выходных для каждого дня выбранного месяца</p>
+                    <div id="month-result" class="text-sm text-center hidden"></div>
+                </div>
+
+                <!-- Список установленных цен -->
+                <div class="space-y-2 max-h-48 overflow-y-auto" id="prices-list">
+                    <p class="text-gray-400">Загрузка...</p>
+                </div>
+
+                <button onclick="loadPricesAndRefresh()" 
+                        class="mt-4 w-full bg-gray-700 hover:bg-gray-600 text-white py-2 rounded-lg transition">
+                    🔄 Обновить
+                </button>
+            </div>
+        </div>
+
+        <!-- Бронирования с контактами -->
+        <div class="mt-8 bg-gray-800 p-6 rounded-lg">
+            <h2 class="text-xl font-bold text-white mb-4">📅 Текущие бронирования</h2>
+            <div id="bookings-list" class="space-y-3">
+                <p class="text-gray-400">Загрузка...</p>
+            </div>
+            <button onclick="loadBookings()" 
+                    class="mt-4 w-full bg-gray-700 hover:bg-gray-600 text-white py-2 rounded-lg transition">
+                🔄 Обновить
+            </button>
+        </div>
+
+        <!-- Статистика посещений -->
+        <div class="mt-8 bg-gray-800 p-6 rounded-lg">
+            <h2 class="text-xl font-bold text-white mb-4">👁️ Статистика посещений</h2>
+            
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div class="bg-gray-700 p-4 rounded-lg text-center">
+                    <div class="text-3xl font-bold text-green-400" id="visits-total">-</div>
+                    <div class="text-gray-400 text-sm">Всего посещений</div>
+                </div>
+                <div class="bg-gray-700 p-4 rounded-lg text-center">
+                    <div class="text-3xl font-bold text-blue-400" id="visits-today">-</div>
+                    <div class="text-gray-400 text-sm">Сегодня</div>
+                </div>
+            </div>
+
+            <h3 class="text-white font-semibold mb-2">📊 Последние 7 дней:</h3>
+            <div id="visits-chart" class="space-y-2">
+                <p class="text-gray-400">Загрузка...</p>
+            </div>
+            
+            <button onclick="loadVisitsStats()" 
+                    class="mt-4 w-full bg-gray-700 hover:bg-gray-600 text-white py-2 rounded-lg transition">
+                🔄 Обновить
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let pricesData = { default_price: 3000, default_price_weekend: 4000, prices: {} };
+        let calendarInstance = null;
+
+        // Заполнение списка годов
+        function initYearSelect() {
+            const yearSelect = document.getElementById('year-select');
+            const currentYear = new Date().getFullYear();
+            yearSelect.innerHTML = '';
+            for (let y = currentYear; y <= currentYear + 2; y++) {
+                const option = document.createElement('option');
+                option.value = y;
+                option.textContent = y;
+                yearSelect.appendChild(option);
+            }
+            // Устанавливаем текущий месяц
+            document.getElementById('month-select').value = new Date().getMonth() + 1;
+        }
+
+        // Загрузка цен
+        async function loadPrices() {
+            try {
+                const response = await fetch('/api/prices');
+                pricesData = await response.json() || { default_price: 3000, default_price_weekend: 4000, prices: {} };
+                document.getElementById('weekday-price-input').value = pricesData.default_price;
+                document.getElementById('weekend-price-input').value = pricesData.default_price_weekend || 4000;
+            } catch (error) {
+                console.error('Ошибка загрузки цен:', error);
+            }
+        }
+
+        // Сохранение базовых цен (будни/выходные)
+        async function saveDefaultPrices() {
+            const weekdayPrice = parseInt(document.getElementById('weekday-price-input').value);
+            const weekendPrice = parseInt(document.getElementById('weekend-price-input').value);
+            const resultDiv = document.getElementById('default-price-result');
+            
+            if (isNaN(weekdayPrice) || weekdayPrice <= 0 || isNaN(weekendPrice) || weekendPrice <= 0) {
+                resultDiv.textContent = '❌ Введите корректные цены';
+                resultDiv.className = 'text-sm text-center text-red-400';
+                resultDiv.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/default-price', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        weekday_price: weekdayPrice, 
+                        weekend_price: weekendPrice 
+                    })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    resultDiv.textContent = '✅ ' + result.message;
+                    resultDiv.className = 'text-sm text-center text-green-400';
+                    await loadPricesAndRefresh();
+                } else {
+                    resultDiv.textContent = '❌ Ошибка сохранения';
+                    resultDiv.className = 'text-sm text-center text-red-400';
+                }
+            } catch (error) {
+                resultDiv.textContent = '❌ Ошибка сети';
+                resultDiv.className = 'text-sm text-center text-red-400';
+            }
+            
+            resultDiv.classList.remove('hidden');
+            setTimeout(() => resultDiv.classList.add('hidden'), 3000);
+        }
+
+        // Применить цены к месяцу
+        async function applyPricesToMonth() {
+            const month = parseInt(document.getElementById('month-select').value);
+            const year = parseInt(document.getElementById('year-select').value);
+            const weekdayPrice = parseInt(document.getElementById('weekday-price-input').value);
+            const weekendPrice = parseInt(document.getElementById('weekend-price-input').value);
+            const resultDiv = document.getElementById('month-result');
+
+            if (isNaN(weekdayPrice) || weekdayPrice <= 0 || isNaN(weekendPrice) || weekendPrice <= 0) {
+                resultDiv.textContent = '❌ Сначала укажите цены для будней и выходных';
+                resultDiv.className = 'text-sm text-center text-red-400';
+                resultDiv.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/apply-prices-month', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        year: year,
+                        month: month,
+                        weekday_price: weekdayPrice,
+                        weekend_price: weekendPrice
+                    })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    resultDiv.textContent = '✅ ' + result.message;
+                    resultDiv.className = 'text-sm text-center text-green-400';
+                    await loadPricesAndRefresh();
+                } else {
+                    resultDiv.textContent = '❌ Ошибка применения';
+                    resultDiv.className = 'text-sm text-center text-red-400';
+                }
+            } catch (error) {
+                resultDiv.textContent = '❌ Ошибка сети';
+                resultDiv.className = 'text-sm text-center text-red-400';
+            }
+            
+            resultDiv.classList.remove('hidden');
+            setTimeout(() => resultDiv.classList.add('hidden'), 4000);
+        }
+
+        // Загрузка и отображение списка цен
+        async function loadPricesAndRefresh() {
+            await loadPrices();
+            
+            const pricesList = document.getElementById('prices-list');
+            const prices = pricesData.prices || {};
+            const sortedDates = Object.keys(prices).sort();
+            
+            if (sortedDates.length === 0) {
+                pricesList.innerHTML = '<p class="text-gray-400">Нет установленных цен. Используется базовая цена.</p>';
+            } else {
+                pricesList.innerHTML = sortedDates.map(date => {
+                    const price = prices[date];
+                    const dateObj = new Date(date);
+                    const formattedDate = dateObj.toLocaleDateString('ru-RU', { 
+                        day: 'numeric', month: 'short', year: 'numeric' 
+                    });
+                    return `
+                        <div class="flex justify-between items-center p-2 bg-gray-700 rounded">
+                            <span class="text-gray-300">${formattedDate}</span>
+                            <span class="text-yellow-400 font-bold">${price.toLocaleString('ru-RU')}₽</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Перерисовываем календарь
+            if (calendarInstance) {
+                calendarInstance.redraw();
+            }
+        }
+
+        // Загрузка бронирований с полной информацией
+        async function loadBookings() {
+            try {
+                const response = await fetch('/api/admin/bookings');
+                const bookings = await response.json() || [];
+                
+                const bookingsList = document.getElementById('bookings-list');
+                if (bookings.length === 0) {
+                    bookingsList.innerHTML = '<p class="text-gray-400">Нет активных бронирований</p>';
+                } else {
+                    bookingsList.innerHTML = bookings.map(b => {
+                        const start = new Date(b.start_date).toLocaleDateString('ru-RU', {
+                            day: 'numeric', month: 'short'
+                        });
+                        const end = new Date(b.end_date).toLocaleDateString('ru-RU', {
+                            day: 'numeric', month: 'short', year: 'numeric'
+                        });
+                        
+                        // Определяем тип контакта
+                        let contactIcon = '📞';
+                        let contactLink = b.contact;
+                        if (b.contact && b.contact.startsWith('@')) {
+                            contactIcon = '✈️';
+                            contactLink = `<a href="https://t.me/${b.contact.substring(1)}" target="_blank" class="text-blue-400 hover:underline">${b.contact}</a>`;
+                        } else if (b.contact) {
+                            contactLink = `<a href="tel:${b.contact}" class="text-blue-400 hover:underline">${b.contact}</a>`;
+                        }
+                        
+                        return `
+                            <div class="p-4 bg-gray-700 rounded-lg">
+                                <div class="flex justify-between items-start mb-2">
+                                    <span class="text-white font-bold">👤 ${b.guest_name}</span>
+                                    <span class="text-gray-400 text-sm">#${b.id}</span>
+                                </div>
+                                <div class="text-green-400 mb-2">📅 ${start} → ${end}</div>
+                                <div class="text-gray-300">${contactIcon} ${contactLink || '<span class="text-gray-500">Нет контакта</span>'}</div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки бронирований:', error);
+                document.getElementById('bookings-list').innerHTML = 
+                    '<p class="text-red-400">Ошибка загрузки данных</p>';
+            }
+        }
+
+        /**
+         * Loads and displays visit statistics from the server
+         */
+        async function loadVisitsStats() {
+            try {
+                const response = await fetch('/api/admin/visits');
+                const data = await response.json();
+                
+                // Update counters
+                document.getElementById('visits-total').textContent = data.total.toLocaleString('ru-RU');
+                document.getElementById('visits-today').textContent = data.today.toLocaleString('ru-RU');
+                
+                // Build chart for last 7 days
+                const chartContainer = document.getElementById('visits-chart');
+                if (!data.days || data.days.length === 0) {
+                    chartContainer.innerHTML = '<p class="text-gray-400">Пока нет данных</p>';
+                } else {
+                    const maxCount = Math.max(...data.days.map(d => d.count), 1);
+                    
+                    chartContainer.innerHTML = data.days.map(day => {
+                        const date = new Date(day.date);
+                        const dayName = date.toLocaleDateString('ru-RU', { 
+                            weekday: 'short', 
+                            day: 'numeric', 
+                            month: 'short' 
+                        });
+                        const barWidth = Math.max((day.count / maxCount) * 100, 5);
+                        
+                        return `
+                            <div class="flex items-center gap-3">
+                                <div class="w-24 text-gray-400 text-sm">${dayName}</div>
+                                <div class="flex-1 bg-gray-700 rounded-full h-4 overflow-hidden">
+                                    <div class="bg-green-500 h-full rounded-full transition-all" 
+                                         style="width: ${barWidth}%"></div>
+                                </div>
+                                <div class="w-12 text-right text-white font-mono">${day.count}</div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки статистики:', error);
+                document.getElementById('visits-chart').innerHTML = 
+                    '<p class="text-red-400">Ошибка загрузки данных</p>';
+            }
+        }
+
+        // Форматирование даты в YYYY-MM-DD (локальное время, без UTC)
+        function formatDateLocal(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        // Получить цену для даты
+        function getPriceForDate(date) {
+            const dateStr = formatDateLocal(date);
+            return pricesData.prices[dateStr] || pricesData.default_price;
+        }
+
+        // Форматирование цены (полный формат)
+        function formatPrice(price) {
+            return price.toLocaleString('ru-RU') + '₽';
+        }
+
+        // Проверка есть ли кастомная цена
+        function hasCustomPrice(date) {
+            const dateStr = formatDateLocal(date);
+            return pricesData.prices[dateStr] !== undefined;
+        }
+
+        // Установка цены
+        async function setPrice() {
+            const startDate = document.getElementById('start_date').value;
+            const endDate = document.getElementById('end_date').value;
+            const price = parseInt(document.getElementById('price-input').value);
+
+            if (!startDate) {
+                showResult('Выберите даты', false);
+                return;
+            }
+            if (isNaN(price) || price < 0) {
+                showResult('Укажите корректную цену', false);
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/prices', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        start_date: startDate,
+                        end_date: endDate || startDate,
+                        price: price
+                    })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    showResult(result.message, true);
+                    await loadPricesAndRefresh();
+                } else {
+                    showResult('Ошибка сохранения', false);
+                }
+            } catch (error) {
+                showResult('Ошибка сети', false);
+            }
+        }
+
+        // Показать результат
+        function showResult(message, success) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.textContent = message;
+            resultDiv.className = `p-3 rounded-lg text-center ${success ? 'bg-green-600 text-white' : 'bg-red-600 text-white'}`;
+            resultDiv.classList.remove('hidden');
+            setTimeout(() => resultDiv.classList.add('hidden'), 3000);
+        }
+
+        // Инициализация календаря
+        async function initCalendar() {
+            await loadPrices();
+            
+            calendarInstance = flatpickr("#date-picker", {
+                mode: "range",
+                locale: "ru",
+                dateFormat: "Y-m-d",
+                altInput: true,
+                altFormat: "d M Y",
+                minDate: "today",
+                showMonths: 2,
+                inline: false,
+                
+                onDayCreate: function(dObj, dStr, fp, dayElem) {
+                    const date = dayElem.dateObj;
+                    
+                    // Подсвечиваем даты с кастомной ценой
+                    if (hasCustomPrice(date)) {
+                        dayElem.classList.add('has-custom-price');
+                    }
+                    
+                    // Добавляем цену
+                    if (date >= new Date().setHours(0,0,0,0)) {
+                        const price = getPriceForDate(date);
+                        const priceElem = document.createElement('span');
+                        priceElem.className = 'day-price';
+                        priceElem.textContent = formatPrice(price);
+                        dayElem.appendChild(priceElem);
+                    }
+                },
+                
+                onChange: function(selectedDates, dateStr, instance) {
+                    if (selectedDates.length >= 1) {
+                        document.getElementById('start_date').value = formatDateLocal(selectedDates[0]);
+                    }
+                    if (selectedDates.length === 2) {
+                        document.getElementById('end_date').value = formatDateLocal(selectedDates[1]);
+                    } else {
+                        document.getElementById('end_date').value = '';
+                    }
+                }
+            });
+        }
+
+        // Запуск при загрузке
+        document.addEventListener('DOMContentLoaded', async () => {
+            initYearSelect();
+            await initCalendar();
+            await loadPricesAndRefresh();
+            await loadBookings();
+            await loadVisitsStats();
+        });
+    </script>
+</body>
+</html>
+
+
